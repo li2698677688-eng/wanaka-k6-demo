@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#191a1e">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>评审目录 · Wanaka K6</title>
+  <link rel="icon" href="assets/fdc7b12817030c17.svg">
+  <link rel="stylesheet" href="app.css">
+  <style>
+    :root {
+      --muted: #adb0bb;
+      --line: #d4d9f21a;
+      --control: #26272e;
+      --sticky: 164px;
+      background: var(--bg);
+      scroll-padding-top: var(--sticky);
+    }
+    body {overflow:visible; overscroll-behavior:auto; margin:auto; max-width:64rem;
+      padding:0 max(16px,env(safe-area-inset-right)) calc(36px + var(--safe-b)) max(16px,env(safe-area-inset-left))}
+    a {color:inherit; text-decoration:none}
+    a, button, select {touch-action:manipulation; cursor:pointer}
+    :is(a, select, label):focus-visible, label:focus-within {outline:2px solid var(--lime); outline-offset:2px}
+    header {position:sticky; top:0; z-index:1; background:var(--bg); padding-top:calc(8px + var(--safe-t)); border-bottom:1px solid var(--line)}
+    header div, label, header a, section a {display:flex; align-items:center; gap:12px}
+    header div {justify-content:space-between; flex-wrap:wrap}
+    h1 {font:600 1.25rem/1.3 Poppins,sans-serif; margin:0; letter-spacing:-.025em}
+    header a {font-size:.9375rem; min-height:44px; gap:7px; color:var(--lime)}
+    label {border-radius:12px; background:var(--control); margin-top:8px; padding-left:14px; gap:10px}
+    input, select {font:inherit; border:none; background:none; color:inherit; min-height:46px; min-width:0}
+    input {width:100%; padding:0 12px 0 0; outline:none; border-radius:0}
+    input::placeholder {color:var(--muted); opacity:1}
+    select {appearance:none; -webkit-appearance:none; max-width:100%; font-size:1rem; text-align-last:right; padding:0 22px 0 0; border-radius:4px}
+    .jump {position:relative; width:6rem}
+    .jump::after, section a::after {content:""; width:16px; height:16px; flex:none; background:url(assets/7e4b113144539ecd.svg) center/contain no-repeat}
+    .jump::after {position:absolute; right:0; transform:rotate(90deg); pointer-events:none}
+    output {font-size:.875rem; color:var(--muted)}
+    section {padding-top:28px}
+    h2 {margin:0 0 6px; font-size:1.1875rem; font-weight:600; letter-spacing:-.02em; outline:0}
+    h2 span {font:500 .875rem Poppins,sans-serif; margin-left:6px; color:var(--muted); letter-spacing:normal}
+    section div {display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); column-gap:36px}
+    section a {min-height:52px; padding:11px 0; border-bottom:1px solid var(--line); letter-spacing:-.01em;
+      overflow-wrap:anywhere; transition:background-color .16s ease-out}
+    section a span {font-size:.875rem; font-variant-numeric:tabular-nums; color:var(--muted); min-width:2rem}
+    section a::after {margin-left:auto}
+    section a:active, header a:active {background:var(--control)}
+    @media (hover:hover) {
+      section a:hover, section a:focus-visible {color:var(--lime)}
+      header a:hover {text-decoration:underline; text-underline-offset:4px}
+    }
+    #empty {text-align:center; margin-top:36px}
+    button {background:transparent; color:var(--lime); min-height:44px}
+    @media (max-width:359px) {h1 {font-size:1.0625rem}}
+    @media (max-height:440px) {header {position:static}}
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Wanaka K6 评审目录</h1>
+      <a href="./"><img src="assets/fdc7b12817030c17.svg" width="24" height="24" alt="">打开首页</a>
+    </div>
+    <label>
+      <img src="assets/8268be6128270136.svg" width="20" height="20" alt="">
+      <input id="query" type="search" placeholder="搜索编号、标题或分类" aria-label="搜索编号、标题或分类" enterkeyhint="search" autocomplete="off" autocapitalize="none" spellcheck="false">
+    </label>
+    <div>
+      <output for="query" aria-live="polite">13 组 · 418 页</output>
+      <div class="jump">
+        <select aria-label="跳到分类">
+          <option value="">跳到分类</option>
+          <option value="group-00">主页面 · Wanaka / K6</option>
+          <option value="group-01">发现与试玩 · Games</option>
+          <option value="group-02">好友与组局 · Friends</option>
+          <option value="group-03">私信与个人资料 · Social</option>
+          <option value="group-04">详情、评论与下载 · Game details</option>
+          <option value="group-05">横屏与暂停 · Landscape</option>
+          <option value="group-06">角色与换装 · Avatar</option>
+          <option value="group-07">空间与家具 · Space</option>
+          <option value="group-08">空状态与异常 · Feedback</option>
+          <option value="group-09">形象发布 · Looks</option>
+          <option value="group-10">空间发布 · Room edits</option>
+          <option value="group-11">单件试穿 · Wardrobe</option>
+          <option value="group-12">物件替换 · Objects</option>
+        </select>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div id="empty" hidden>
+      <p>没有找到匹配的页面</p>
+      <button type="button">清空搜索</button>
+    </div>
+    <section id="group-00" aria-labelledby="title-00">
+      <h2 id="title-00" tabindex="-1">主页面 <span lang="en">Wanaka / K6</span></h2>
+      <div lang="en">
+        <a href="./#3"><span>003</span>Discover</a>
+        <a href="./#1"><span>001</span>Featured</a>
+        <a href="./#417"><span>417</span>Following</a>
+        <a href="./#5"><span>005</span>Friends</a>
+        <a href="./#59"><span>059</span>Create</a>
+        <a href="./#6"><span>006</span>Messages</a>
+        <a href="./#7"><span>007</span>You</a>
+      </div>
+    </section>
+    <section id="group-01" aria-labelledby="title-01">
+      <h2 id="title-01" tabindex="-1">发现与试玩 <span lang="en">Games</span></h2>
+      <div lang="en">
+        <a href="./#4"><span>004</span>Explore by genre</a>
+        <a href="./#37"><span>037</span>Moonlit Gate</a>
+        <a href="./#19"><span>019</span>Loading</a>
+        <a href="./#13"><span>013</span>Trial</a>
+        <a href="./#14"><span>014</span>Downloading</a>
+        <a href="./#23"><span>023</span>Ready</a>
+        <a href="./#21"><span>021</span>Back to video</a>
+        <a href="./#57"><span>057</span>Search</a>
+        <a href="./#94"><span>094</span>Game list</a>
+        <a href="./#87"><span>087</span>Action</a>
+        <a href="./#82"><span>082</span>Adventure</a>
+        <a href="./#58"><span>058</span>Racing</a>
+        <a href="./#2"><span>002</span>Spotlight</a>
+        <a href="./#69"><span>069</span>Next card</a>
+        <a href="./#17"><span>017</span>First visit</a>
+        <a href="./#18"><span>018</span>Next video</a>
+        <a href="./#41"><span>041</span>Ember Veil</a>
+        <a href="./#20"><span>020</span>Movement</a>
+        <a href="./#76"><span>076</span>In the air</a>
+        <a href="./#77"><span>077</span>Look around</a>
+        <a href="./#32"><span>032</span>375 × 812</a>
+      </div>
+    </section>
+    <section id="group-02" aria-labelledby="title-02">
+      <h2 id="title-02" tabindex="-1">好友与组局 <span lang="en">Friends</span></h2>
+      <div lang="en">
+        <a href="./#95"><span>095</span>Playing</a>
+        <a href="./#96"><span>096</span>Rooms</a>
+        <a href="./#99"><span>099</span>Choose game</a>
+        <a href="./#100"><span>100</span>Invite friends</a>
+        <a href="./#103"><span>103</span>Waiting</a>
+        <a href="./#104"><span>104</span>Host ready</a>
+        <a href="./#117"><span>117</span>Results</a>
+        <a href="./#97"><span>097</span>Joinable</a>
+        <a href="./#98"><span>098</span>Invited</a>
+        <a href="./#101"><span>101</span>Ash selected</a>
+        <a href="./#102"><span>102</span>Two selected</a>
+        <a href="./#105"><span>105</span>Room invite</a>
+        <a href="./#106"><span>106</span>Joined</a>
+        <a href="./#107"><span>107</span>Ready</a>
+        <a href="./#108"><span>108</span>Full team</a>
+        <a href="./#118"><span>118</span>Duo lobby</a>
+        <a href="./#119"><span>119</span>Eight seats</a>
+        <a href="./#120"><span>120</span>Multiplayer info</a>
+        <a href="./#121"><span>121</span>Invite sent</a>
+        <a href="./#122"><span>122</span>All friends</a>
+        <a href="./#123"><span>123</span>In progress</a>
+        <a href="./#124"><span>124</span>Shared looks</a>
+        <a href="./#414"><span>414</span>Invite Ash</a>
+        <a href="./#415"><span>415</span>Ash ready</a>
+        <a href="./#416"><span>416</span>Just you</a>
+        <a href="./#109"><span>109</span>Declined</a>
+        <a href="./#110"><span>110</span>Expired</a>
+        <a href="./#111"><span>111</span>Room closed</a>
+        <a href="./#112"><span>112</span>Close room</a>
+        <a href="./#113"><span>113</span>Leave party</a>
+        <a href="./#114"><span>114</span>Switch rooms</a>
+        <a href="./#115"><span>115</span>Reconnect</a>
+        <a href="./#116"><span>116</span>Multiplayer</a>
+        <a href="./#79"><span>079</span>Find friends</a>
+      </div>
+    </section>
+    <section id="group-03" aria-labelledby="title-03">
+      <h2 id="title-03" tabindex="-1">私信与个人资料 <span lang="en">Social</span></h2>
+      <div lang="en">
+        <a href="./#197"><span>197</span>Friend profile</a>
+        <a href="./#198"><span>198</span>Friend look</a>
+        <a href="./#199"><span>199</span>Friend works</a>
+        <a href="./#201"><span>201</span>Invite to play</a>
+        <a href="./#202"><span>202</span>Your invitations</a>
+        <a href="./#203"><span>203</span>Invitation chat</a>
+        <a href="./#204"><span>204</span>Expired chat</a>
+        <a href="./#55"><span>055</span>Bowie</a>
+        <a href="./#217"><span>217</span>Chat keyboard</a>
+        <a href="./#85"><span>085</span>New message</a>
+        <a href="./#84"><span>084</span>Read</a>
+        <a href="./#86"><span>086</span>Notifications</a>
+        <a href="./#205"><span>205</span>Your updates</a>
+        <a href="./#206"><span>206</span>Avatar ready</a>
+        <a href="./#214"><span>214</span>Invite inbox</a>
+        <a href="./#215"><span>215</span>Received likes</a>
+        <a href="./#216"><span>216</span>Comments</a>
+        <a href="./#200"><span>200</span>Private space</a>
+        <a href="./#207"><span>207</span>My profile</a>
+        <a href="./#208"><span>208</span>Visibility</a>
+        <a href="./#209"><span>209</span>Only me</a>
+        <a href="./#210"><span>210</span>Photo picker</a>
+        <a href="./#211"><span>211</span>Studio</a>
+        <a href="./#212"><span>212</span>Creations</a>
+        <a href="./#213"><span>213</span>Activity</a>
+        <a href="./#218"><span>218</span>Your drafts</a>
+        <a href="./#219"><span>219</span>Shared project</a>
+        <a href="./#220"><span>220</span>New post</a>
+        <a href="./#53"><span>053</span>Favorites</a>
+        <a href="./#54"><span>054</span>My games</a>
+        <a href="./#81"><span>081</span>Edit profile</a>
+        <a href="./#56"><span>056</span>Share</a>
+        <a href="./#78"><span>078</span>Shared</a>
+      </div>
+    </section>
+    <section id="group-04" aria-labelledby="title-04">
+      <h2 id="title-04" tabindex="-1">详情、评论与下载 <span lang="en">Game details</span></h2>
+      <div lang="en">
+        <a href="./#8"><span>008</span>Game details</a>
+        <a href="./#9"><span>009</span>Screenshot 2</a>
+        <a href="./#10"><span>010</span>Game info</a>
+        <a href="./#11"><span>011</span>Comments</a>
+        <a href="./#12"><span>012</span>Composer</a>
+        <a href="./#28"><span>028</span>Posted</a>
+        <a href="./#61"><span>061</span>232 comments</a>
+        <a href="./#38"><span>038</span>Screenshot 2</a>
+        <a href="./#39"><span>039</span>Game info</a>
+        <a href="./#40"><span>040</span>From trial</a>
+        <a href="./#52"><span>052</span>Alpine Drift</a>
+        <a href="./#65"><span>065</span>Screenshot 3</a>
+        <a href="./#66"><span>066</span>More info</a>
+        <a href="./#67"><span>067</span>Ember Veil</a>
+        <a href="./#68"><span>068</span>Ember Veil</a>
+        <a href="./#70"><span>070</span>Paper Isles</a>
+        <a href="./#71"><span>071</span>Summit Trail</a>
+        <a href="./#72"><span>072</span>Night Shift</a>
+        <a href="./#75"><span>075</span>Alpine Drift</a>
+        <a href="./#89"><span>089</span>Ember Veil</a>
+        <a href="./#80"><span>080</span>Moonlit Gate</a>
+        <a href="./#62"><span>062</span>Reply</a>
+        <a href="./#83"><span>083</span>Emoji</a>
+        <a href="./#88"><span>088</span>Ember Veil</a>
+        <a href="./#22"><span>022</span>Paused</a>
+        <a href="./#24"><span>024</span>Retry</a>
+        <a href="./#33"><span>033</span>Active</a>
+        <a href="./#34"><span>034</span>Paused</a>
+        <a href="./#35"><span>035</span>Ready</a>
+        <a href="./#36"><span>036</span>Interrupted</a>
+        <a href="./#42"><span>042</span>Ember Veil</a>
+        <a href="./#43"><span>043</span>Ember Veil</a>
+        <a href="./#44"><span>044</span>Ember Veil</a>
+        <a href="./#73"><span>073</span>Ember Veil</a>
+        <a href="./#47"><span>047</span>Alpine Drift</a>
+        <a href="./#48"><span>048</span>Alpine Drift</a>
+        <a href="./#49"><span>049</span>Alpine Drift</a>
+        <a href="./#74"><span>074</span>Alpine Drift</a>
+        <a href="./#91"><span>091</span>Paper Isles</a>
+        <a href="./#92"><span>092</span>Summit Trail</a>
+        <a href="./#93"><span>093</span>Night Shift</a>
+        <a href="./#60"><span>060</span>Offline</a>
+      </div>
+    </section>
+    <section id="group-05" aria-labelledby="title-05">
+      <h2 id="title-05" tabindex="-1">横屏与暂停 <span lang="en">Landscape</span></h2>
+      <div lang="en">
+        <a href="./#15"><span>015</span>Full game</a>
+        <a href="./#16"><span>016</span>Pause</a>
+        <a href="./#63"><span>063</span>Graphics</a>
+        <a href="./#64"><span>064</span>Report</a>
+        <a href="./#29"><span>029</span>Reset progress</a>
+        <a href="./#30"><span>030</span>Exit game</a>
+        <a href="./#45"><span>045</span>Ember Veil</a>
+        <a href="./#46"><span>046</span>Ember Veil</a>
+        <a href="./#50"><span>050</span>Alpine Drift</a>
+        <a href="./#51"><span>051</span>Alpine Drift</a>
+        <a href="./#90"><span>090</span>Reset complete</a>
+      </div>
+    </section>
+    <section id="group-06" aria-labelledby="title-06">
+      <h2 id="title-06" tabindex="-1">角色与换装 <span lang="en">Avatar</span></h2>
+      <div lang="en">
+        <a href="./#125"><span>125</span>Photo upload</a>
+        <a href="./#126"><span>126</span>Choose image</a>
+        <a href="./#127"><span>127</span>Crop</a>
+        <a href="./#128"><span>128</span>Reference</a>
+        <a href="./#129"><span>129</span>Generating</a>
+        <a href="./#130"><span>130</span>Preview</a>
+        <a href="./#131"><span>131</span>Side</a>
+        <a href="./#132"><span>132</span>Back</a>
+        <a href="./#133"><span>133</span>Anime</a>
+        <a href="./#134"><span>134</span>Voxel</a>
+        <a href="./#135"><span>135</span>Wardrobe</a>
+        <a href="./#136"><span>136</span>Generate top</a>
+        <a href="./#137"><span>137</span>Fitting</a>
+        <a href="./#138"><span>138</span>Midnight jacket</a>
+        <a href="./#139"><span>139</span>Sunset jacket</a>
+        <a href="./#140"><span>140</span>Try on</a>
+        <a href="./#141"><span>141</span>Saved look</a>
+        <a href="./#142"><span>142</span>New look</a>
+        <a href="./#143"><span>143</span>Discard</a>
+        <a href="./#144"><span>144</span>Restore</a>
+        <a href="./#145"><span>145</span>Hair</a>
+        <a href="./#146"><span>146</span>Face</a>
+        <a href="./#147"><span>147</span>Outfits</a>
+        <a href="./#148"><span>148</span>Tops</a>
+        <a href="./#149"><span>149</span>Bottoms</a>
+        <a href="./#150"><span>150</span>Shoes</a>
+        <a href="./#151"><span>151</span>Accessories</a>
+        <a href="./#152"><span>152</span>Saved</a>
+        <a href="./#153"><span>153</span>Side view</a>
+        <a href="./#154"><span>154</span>Back view</a>
+        <a href="./#155"><span>155</span>Save item</a>
+        <a href="./#156"><span>156</span>In background</a>
+        <a href="./#157"><span>157</span>Save changes</a>
+        <a href="./#158"><span>158</span>Upload failed</a>
+        <a href="./#159"><span>159</span>Unavailable</a>
+        <a href="./#160"><span>160</span>Fit error</a>
+      </div>
+    </section>
+    <section id="group-07" aria-labelledby="title-07">
+      <h2 id="title-07" tabindex="-1">空间与家具 <span lang="en">Space</span></h2>
+      <div lang="en">
+        <a href="./#161"><span>161</span>My space</a>
+        <a href="./#162"><span>162</span>Edit space</a>
+        <a href="./#163"><span>163</span>Objects</a>
+        <a href="./#164"><span>164</span>Chair</a>
+        <a href="./#165"><span>165</span>Replace chair</a>
+        <a href="./#166"><span>166</span>Building</a>
+        <a href="./#167"><span>167</span>Preview chair</a>
+        <a href="./#168"><span>168</span>New chair</a>
+        <a href="./#169"><span>169</span>Move</a>
+        <a href="./#170"><span>170</span>Rotate</a>
+        <a href="./#171"><span>171</span>Remove chair</a>
+        <a href="./#172"><span>172</span>Removed</a>
+        <a href="./#173"><span>173</span>Floor lamp</a>
+        <a href="./#174"><span>174</span>New light</a>
+        <a href="./#175"><span>175</span>Wall finish</a>
+        <a href="./#176"><span>176</span>Restore room</a>
+        <a href="./#177"><span>177</span>Discard edits</a>
+        <a href="./#178"><span>178</span>New space</a>
+        <a href="./#179"><span>179</span>Reference image</a>
+        <a href="./#180"><span>180</span>Description</a>
+        <a href="./#181"><span>181</span>Generating</a>
+        <a href="./#182"><span>182</span>Studio</a>
+        <a href="./#183"><span>183</span>Neon</a>
+        <a href="./#184"><span>184</span>Saved draft</a>
+        <a href="./#185"><span>185</span>Publish</a>
+        <a href="./#186"><span>186</span>Updated space</a>
+        <a href="./#187"><span>187</span>Generation queue</a>
+        <a href="./#188"><span>188</span>Large room</a>
+        <a href="./#189"><span>189</span>Edit light</a>
+        <a href="./#190"><span>190</span>Object result</a>
+        <a href="./#191"><span>191</span>Object picker</a>
+        <a href="./#192"><span>192</span>Replace wall</a>
+        <a href="./#193"><span>193</span>Choose texture</a>
+        <a href="./#194"><span>194</span>Generations</a>
+        <a href="./#195"><span>195</span>Finish studio</a>
+        <a href="./#196"><span>196</span>Private draft</a>
+      </div>
+    </section>
+    <section id="group-08" aria-labelledby="title-08">
+      <h2 id="title-08" tabindex="-1">空状态与异常 <span lang="en">Feedback</span></h2>
+      <div lang="en">
+        <a href="./#418"><span>418</span>Following · Up to date</a>
+        <a href="./#25"><span>025</span>No friends</a>
+        <a href="./#26"><span>026</span>No messages</a>
+        <a href="./#27"><span>027</span>No favorites</a>
+        <a href="./#31"><span>031</span>No creations</a>
+        <a href="./#221"><span>221</span>Everyone’s away</a>
+        <a href="./#222"><span>222</span>Start a room</a>
+        <a href="./#223"><span>223</span>Nothing here yet</a>
+        <a href="./#224"><span>224</span>Create your Avatar</a>
+        <a href="./#225"><span>225</span>Your first look</a>
+        <a href="./#226"><span>226</span>Make it yours</a>
+        <a href="./#227"><span>227</span>No results found</a>
+        <a href="./#228"><span>228</span>Invite expired</a>
+        <a href="./#229"><span>229</span>Connection lost</a>
+        <a href="./#230"><span>230</span>Couldn’t generate</a>
+        <a href="./#231"><span>231</span>Fetching rooms</a>
+        <a href="./#232"><span>232</span>Room load error</a>
+        <a href="./#233"><span>233</span>Invites empty</a>
+        <a href="./#234"><span>234</span>Profile setup</a>
+        <a href="./#235"><span>235</span>Asset unavailable</a>
+        <a href="./#236"><span>236</span>Offline space</a>
+        <a href="./#237"><span>237</span>Draft saved</a>
+        <a href="./#238"><span>238</span>Request cancelled</a>
+      </div>
+    </section>
+    <section id="group-09" aria-labelledby="title-09">
+      <h2 id="title-09" tabindex="-1">形象发布 <span lang="en">Looks</span></h2>
+      <div lang="en">
+        <a href="./#239"><span>239</span>Citrus · Review</a>
+        <a href="./#240"><span>240</span>Citrus · Draft</a>
+        <a href="./#241"><span>241</span>Citrus · Published</a>
+        <a href="./#242"><span>242</span>Citrus · My space</a>
+        <a href="./#243"><span>243</span>Anime · Review</a>
+        <a href="./#244"><span>244</span>Anime · Draft</a>
+        <a href="./#245"><span>245</span>Anime · Published</a>
+        <a href="./#246"><span>246</span>Anime · My space</a>
+        <a href="./#247"><span>247</span>Voxel · Review</a>
+        <a href="./#248"><span>248</span>Voxel · Draft</a>
+        <a href="./#249"><span>249</span>Voxel · Published</a>
+        <a href="./#250"><span>250</span>Voxel · My space</a>
+        <a href="./#251"><span>251</span>Sunset · Review</a>
+        <a href="./#252"><span>252</span>Sunset · Draft</a>
+        <a href="./#253"><span>253</span>Sunset · Published</a>
+        <a href="./#254"><span>254</span>Sunset · My space</a>
+        <a href="./#288"><span>288</span>Midnight · Full screen</a>
+      </div>
+    </section>
+    <section id="group-10" aria-labelledby="title-10">
+      <h2 id="title-10" tabindex="-1">空间发布 <span lang="en">Room edits</span></h2>
+      <div lang="en">
+        <a href="./#255"><span>255</span>Studio · Draft</a>
+        <a href="./#256"><span>256</span>Studio · Publish</a>
+        <a href="./#257"><span>257</span>Studio · Published</a>
+        <a href="./#258"><span>258</span>Studio · Full screen</a>
+        <a href="./#259"><span>259</span>Blue hour · Apply</a>
+        <a href="./#260"><span>260</span>Blue hour · Draft</a>
+        <a href="./#261"><span>261</span>Blue hour · Publish</a>
+        <a href="./#262"><span>262</span>Blue hour · Published</a>
+        <a href="./#263"><span>263</span>Blue hour · Full screen</a>
+        <a href="./#264"><span>264</span>Moved chair · Apply</a>
+        <a href="./#265"><span>265</span>Moved chair · Draft</a>
+        <a href="./#266"><span>266</span>Moved chair · Publish</a>
+        <a href="./#267"><span>267</span>Moved chair · Published</a>
+        <a href="./#268"><span>268</span>Moved chair · Full screen</a>
+        <a href="./#269"><span>269</span>Turned chair · Apply</a>
+        <a href="./#270"><span>270</span>Turned chair · Draft</a>
+        <a href="./#271"><span>271</span>Turned chair · Publish</a>
+        <a href="./#272"><span>272</span>Turned chair · Published</a>
+        <a href="./#273"><span>273</span>Turned chair · Full screen</a>
+        <a href="./#274"><span>274</span>Removed chair · Draft</a>
+        <a href="./#275"><span>275</span>Removed chair · Publish</a>
+        <a href="./#276"><span>276</span>Removed chair · Published</a>
+        <a href="./#277"><span>277</span>Removed chair · Full screen</a>
+        <a href="./#278"><span>278</span>Moon lamp · Apply</a>
+        <a href="./#279"><span>279</span>Moon lamp · Draft</a>
+        <a href="./#280"><span>280</span>Moon lamp · Publish</a>
+        <a href="./#281"><span>281</span>Moon lamp · Published</a>
+        <a href="./#282"><span>282</span>Moon lamp · Full screen</a>
+        <a href="./#283"><span>283</span>Twilight walls · Apply</a>
+        <a href="./#284"><span>284</span>Twilight walls · Draft</a>
+        <a href="./#285"><span>285</span>Twilight walls · Publish</a>
+        <a href="./#286"><span>286</span>Twilight walls · Published</a>
+        <a href="./#287"><span>287</span>Twilight walls · Full screen</a>
+        <a href="./#289"><span>289</span>Lime chair · Full screen</a>
+      </div>
+    </section>
+    <section id="group-11" aria-labelledby="title-11">
+      <h2 id="title-11" tabindex="-1">单件试穿 <span lang="en">Wardrobe</span></h2>
+      <div lang="en">
+        <a href="./#290"><span>290</span>Hair · Prompt</a>
+        <a href="./#291"><span>291</span>Hair · Fitting</a>
+        <a href="./#292"><span>292</span>Lilac · Try on</a>
+        <a href="./#293"><span>293</span>Sky · Try on</a>
+        <a href="./#294"><span>294</span>Lilac · Apply</a>
+        <a href="./#295"><span>295</span>Lilac · Draft</a>
+        <a href="./#296"><span>296</span>Lilac · Publish</a>
+        <a href="./#297"><span>297</span>Lilac · View</a>
+        <a href="./#298"><span>298</span>Sky · Apply</a>
+        <a href="./#299"><span>299</span>Sky · Draft</a>
+        <a href="./#300"><span>300</span>Sky · Publish</a>
+        <a href="./#301"><span>301</span>Sky · View</a>
+        <a href="./#302"><span>302</span>Face · Prompt</a>
+        <a href="./#303"><span>303</span>Face · Fitting</a>
+        <a href="./#304"><span>304</span>Amber · Try on</a>
+        <a href="./#305"><span>305</span>Apricot · Try on</a>
+        <a href="./#306"><span>306</span>Amber · Apply</a>
+        <a href="./#307"><span>307</span>Amber · Draft</a>
+        <a href="./#308"><span>308</span>Amber · Publish</a>
+        <a href="./#309"><span>309</span>Amber · View</a>
+        <a href="./#310"><span>310</span>Apricot · Apply</a>
+        <a href="./#311"><span>311</span>Apricot · Draft</a>
+        <a href="./#312"><span>312</span>Apricot · Publish</a>
+        <a href="./#313"><span>313</span>Apricot · View</a>
+        <a href="./#314"><span>314</span>Bottoms · Prompt</a>
+        <a href="./#315"><span>315</span>Bottoms · Fitting</a>
+        <a href="./#316"><span>316</span>Ocean · Try on</a>
+        <a href="./#317"><span>317</span>Clay · Try on</a>
+        <a href="./#318"><span>318</span>Ocean · Apply</a>
+        <a href="./#319"><span>319</span>Ocean · Draft</a>
+        <a href="./#320"><span>320</span>Ocean · Publish</a>
+        <a href="./#321"><span>321</span>Ocean · View</a>
+        <a href="./#322"><span>322</span>Clay · Apply</a>
+        <a href="./#323"><span>323</span>Clay · Draft</a>
+        <a href="./#324"><span>324</span>Clay · Publish</a>
+        <a href="./#325"><span>325</span>Clay · View</a>
+        <a href="./#326"><span>326</span>Shoes · Prompt</a>
+        <a href="./#327"><span>327</span>Shoes · Fitting</a>
+        <a href="./#328"><span>328</span>Flame · Try on</a>
+        <a href="./#329"><span>329</span>Violet · Try on</a>
+        <a href="./#330"><span>330</span>Flame · Apply</a>
+        <a href="./#331"><span>331</span>Flame · Draft</a>
+        <a href="./#332"><span>332</span>Flame · Publish</a>
+        <a href="./#333"><span>333</span>Flame · View</a>
+        <a href="./#334"><span>334</span>Violet · Apply</a>
+        <a href="./#335"><span>335</span>Violet · Draft</a>
+        <a href="./#336"><span>336</span>Violet · Publish</a>
+        <a href="./#337"><span>337</span>Violet · View</a>
+        <a href="./#338"><span>338</span>Accessories · Prompt</a>
+        <a href="./#339"><span>339</span>Accessories · Fitting</a>
+        <a href="./#340"><span>340</span>Ribbon · Try on</a>
+        <a href="./#341"><span>341</span>Scarf · Try on</a>
+        <a href="./#342"><span>342</span>Ribbon · Apply</a>
+        <a href="./#343"><span>343</span>Ribbon · Draft</a>
+        <a href="./#344"><span>344</span>Ribbon · Publish</a>
+        <a href="./#345"><span>345</span>Ribbon · View</a>
+        <a href="./#346"><span>346</span>Scarf · Apply</a>
+        <a href="./#347"><span>347</span>Scarf · Draft</a>
+        <a href="./#348"><span>348</span>Scarf · Publish</a>
+        <a href="./#349"><span>349</span>Scarf · View</a>
+      </div>
+    </section>
+    <section id="group-12" aria-labelledby="title-12">
+      <h2 id="title-12" tabindex="-1">物件替换 <span lang="en">Objects</span></h2>
+      <div lang="en">
+        <a href="./#350"><span>350</span>Monitor · Select</a>
+        <a href="./#351"><span>351</span>Monitor · Describe</a>
+        <a href="./#352"><span>352</span>Monitor · Preview</a>
+        <a href="./#353"><span>353</span>Monitor · Applied</a>
+        <a href="./#354"><span>354</span>Monitor · Draft</a>
+        <a href="./#355"><span>355</span>Monitor · Publish</a>
+        <a href="./#356"><span>356</span>Monitor · Profile</a>
+        <a href="./#357"><span>357</span>Monitor · Full</a>
+        <a href="./#358"><span>358</span>Desk · Select</a>
+        <a href="./#359"><span>359</span>Desk · Describe</a>
+        <a href="./#360"><span>360</span>Desk · Preview</a>
+        <a href="./#361"><span>361</span>Desk · Applied</a>
+        <a href="./#362"><span>362</span>Desk · Draft</a>
+        <a href="./#363"><span>363</span>Desk · Publish</a>
+        <a href="./#364"><span>364</span>Desk · Profile</a>
+        <a href="./#365"><span>365</span>Desk · Full</a>
+        <a href="./#366"><span>366</span>Console · Select</a>
+        <a href="./#367"><span>367</span>Console · Describe</a>
+        <a href="./#368"><span>368</span>Console · Preview</a>
+        <a href="./#369"><span>369</span>Console · Applied</a>
+        <a href="./#370"><span>370</span>Console · Draft</a>
+        <a href="./#371"><span>371</span>Console · Publish</a>
+        <a href="./#372"><span>372</span>Console · Profile</a>
+        <a href="./#373"><span>373</span>Console · Full</a>
+        <a href="./#374"><span>374</span>Plant · Select</a>
+        <a href="./#375"><span>375</span>Plant · Describe</a>
+        <a href="./#376"><span>376</span>Plant · Preview</a>
+        <a href="./#377"><span>377</span>Plant · Applied</a>
+        <a href="./#378"><span>378</span>Plant · Draft</a>
+        <a href="./#379"><span>379</span>Plant · Publish</a>
+        <a href="./#380"><span>380</span>Plant · Profile</a>
+        <a href="./#381"><span>381</span>Plant · Full</a>
+        <a href="./#382"><span>382</span>Wall art · Select</a>
+        <a href="./#383"><span>383</span>Wall art · Describe</a>
+        <a href="./#384"><span>384</span>Wall art · Preview</a>
+        <a href="./#385"><span>385</span>Wall art · Applied</a>
+        <a href="./#386"><span>386</span>Wall art · Draft</a>
+        <a href="./#387"><span>387</span>Wall art · Publish</a>
+        <a href="./#388"><span>388</span>Wall art · Profile</a>
+        <a href="./#389"><span>389</span>Wall art · Full</a>
+        <a href="./#390"><span>390</span>Floor · Select</a>
+        <a href="./#391"><span>391</span>Floor · Describe</a>
+        <a href="./#392"><span>392</span>Floor · Preview</a>
+        <a href="./#393"><span>393</span>Floor · Applied</a>
+        <a href="./#394"><span>394</span>Floor · Draft</a>
+        <a href="./#395"><span>395</span>Floor · Publish</a>
+        <a href="./#396"><span>396</span>Floor · Profile</a>
+        <a href="./#397"><span>397</span>Floor · Full</a>
+        <a href="./#398"><span>398</span>Window · Select</a>
+        <a href="./#399"><span>399</span>Window · Describe</a>
+        <a href="./#400"><span>400</span>Window · Preview</a>
+        <a href="./#401"><span>401</span>Window · Applied</a>
+        <a href="./#402"><span>402</span>Window · Draft</a>
+        <a href="./#403"><span>403</span>Window · Publish</a>
+        <a href="./#404"><span>404</span>Window · Profile</a>
+        <a href="./#405"><span>405</span>Window · Full</a>
+        <a href="./#406"><span>406</span>Ambient light · Select</a>
+        <a href="./#407"><span>407</span>Ambient light · Describe</a>
+        <a href="./#408"><span>408</span>Ambient light · Preview</a>
+        <a href="./#409"><span>409</span>Ambient light · Applied</a>
+        <a href="./#410"><span>410</span>Ambient light · Draft</a>
+        <a href="./#411"><span>411</span>Ambient light · Publish</a>
+        <a href="./#412"><span>412</span>Ambient light · Profile</a>
+        <a href="./#413"><span>413</span>Ambient light · Full</a>
+      </div>
+    </section>
+  </main>
+  <script>
+    const header = document.querySelector('header')
+    const query = document.querySelector('#query')
+    const summary = document.querySelector('output')
+    const empty = document.querySelector('#empty')
+    const picker = document.querySelector('select')
+    const normalize = text => text.normalize('NFKC').trim().toLowerCase()
+    const groups = Array.from(document.querySelectorAll('section'), section => {
+      const category = normalize(section.querySelector('h2').textContent)
+      const items = Array.from(section.querySelectorAll('a'), link => ({
+        link, id: Number(link.hash.slice(1)),
+        text: category + ' ' + normalize(link.lastChild.textContent)
+      }))
+      return {section, items}
+    })
+    const measure = () => {
+      const height = getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0
+      document.documentElement.style.setProperty('--sticky', height + 'px')
+    }
+    new ResizeObserver(measure).observe(header)
+    measure()
+    function filter() {
+      const value = normalize(query.value)
+      const terms = value.split(/\s+/)
+      let pages = 0, visible = 0
+      for (const {section, items} of groups) {
+        const previous = pages
+        for (const {link, id, text} of items) {
+          const match = terms.every(term => /^#?\d+$/.test(term)
+            ? Number(term.replace('#', '')) === id || (terms.length > 1 && text.includes(term))
+            : text.includes(term))
+          link.hidden = !match
+          if (match) pages++
+        }
+        section.hidden = pages === previous
+        if (!section.hidden) visible++
+      }
+      empty.hidden = pages !== 0
+      summary.textContent = visible + ' 组 · ' + pages + ' 页'
+    }
+    window.addEventListener('pagehide', () => history.replaceState({query:query.value}, ''))
+    query.addEventListener('input', () => {filter(); window.scrollTo(0, 0)})
+    query.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.isComposing) query.blur()
+    })
+    empty.querySelector('button').onclick = () => {
+      query.value = ''
+      filter()
+      query.focus()
+    }
+    picker.onchange = () => {
+      if (!picker.value) return
+      const target = document.getElementById(picker.value)
+      query.value = ''
+      picker.value = ''
+      filter()
+      target.querySelector('h2').focus({preventScroll:true})
+      target.scrollIntoView({block:'start'})
+    }
+    query.value = history.state?.query || ''
+    filter()
+  </script>
+</body>
+</html>

@@ -343,3 +343,14 @@ button:focus-visible {
   position: absolute;
   inset: -9px -54px -12px;
 }
+.featured-track, .featured-track > div {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+  background-size: cover;
+  background-color: var(--bar);
+}
+.featured-track > div { border-radius: 16px }
+.layer[data-game] [data-poster] { background-color: #2c2e35 }

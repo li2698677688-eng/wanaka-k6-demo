@@ -1,12 +1,19 @@
-import { layers, present } from './render.js?v=2'
+import { layers, present } from './render.js?v=3'
 import { bindSession } from './session.js?v=2'
-import { bindInputs } from './inputs.js'
+import { bindInputs } from './inputs.js?v=3'
+import { games } from './catalog.js'
+import { gameScreen, prepareLibrary, catalog, comments, gamePages } from './library.js'
+import { bindFeatured } from './featured.js'
 
 const app = document.querySelector('#app')
 const notice = document.querySelector('#notice')
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 const state = { vars: {} }
 const stack = []
+const positions = new Map()
+let featured = { id: 1, slug: '' }
+let slug = ''
+const address = (id, game) => '#' + id + (game ? '/' + game : '')
 let screens,
   current,
   num,
@@ -43,24 +50,33 @@ function updateVariables(root) {
 function run(event, el, timed = false) {
   if (!event) return
   if (event.set) Object.assign(state.vars, event.set)
-  if (event.go === -1) {
+  const actionName = layers.get(el)?.n
+  const previousGame = catalog.get(stack.at(-1)?.slug)
+  const returnToFeed =
+    previousGame?.template === num && (actionName === 'Collapse to video' || actionName === 'Back to game')
+  if (event.go === -1 || returnToFeed) {
     back()
     return
   }
-  if (layers.get(el)?.n === 'Copy link') {
+  if (actionName === 'Copy link') {
     const url = new URL(location.href)
-    url.hash = stack.at(-1)?.id || 3
+    const origin = stack.at(-1)
+    url.hash = address(origin?.id || 3, origin?.slug)
     if (navigator.clipboard)
       navigator.clipboard.writeText(url.href).catch(() => notify('Copy the page address to share'))
     else notify('Copy the page address to share')
   }
-  if (event.go) go(event.go, event.motion, timed)
+  if (event.go === 1 && actionName === 'Featured') {
+    go(featured.id, event.motion, false, featured.slug)
+  } else if (event.go) go(event.go, event.motion, timed, event.slug)
   else if (event.set) updateVariables(current.scene)
 }
 
 function remember() {
   return {
     id: num,
+    slug,
+    search: current.scene.querySelector('input[type=search]')?.value,
     scroll: [current.viewport, ...current.scene.querySelectorAll('.scroll')].map((el) => [
       el.scrollLeft,
       el.scrollTop,
@@ -129,20 +145,34 @@ function animate(previous, next, motion) {
   animation.finished.finally(() => previous.frame.remove())
 }
 
-function show(id, motion, saved) {
+function show(id, motion, saved, gameSlug = '') {
   clearTimeout(timeout)
   const previous = current
-  const data = screens[id]
+  previous?.dispose()
+  if (previous && [3, 417].includes(num)) positions.set(num, remember())
+  if (!saved && positions.has(id)) saved = positions.get(id)
+  slug = gameSlug
+  const game = catalog.get(slug)
+  const data = gameScreen(screens, id, game, state.vars)
   num = id
+  if ([1, 18, 41, 61].includes(num)) featured = { id: num, slug }
   current = present(data, num, state.vars)
   const { frame, scene, layout, viewport } = current
   app.append(frame)
   layout()
+  bindInputs({ root: scene, num, go, state, back, notify, games, game: game?.template ? null : game })
+  bindFeatured(current, num, slug, (next) => go(next.id, null, true, next.slug))
+  if (saved?.search) {
+    const search = scene.querySelector('input[type=search]')
+    if (search) {
+      search.value = saved.search
+      search.dispatchEvent(new Event('input'))
+    }
+  }
   if (saved)
     [viewport, ...scene.querySelectorAll('.scroll')].forEach((el, i) => {
       if (saved.scroll[i]) el.scrollTo(...saved.scroll[i])
     })
-  bindInputs({ root: scene, num, go, state, back, notify })
   document.title = 'Wanaka · ' + scene.getAttribute('aria-label')
   if (previous && previous.frame.contains(document.activeElement)) scene.focus({ preventScroll: true })
   animate(previous, current, motion)
@@ -152,19 +182,23 @@ function show(id, motion, saved) {
   const auto = data.events?.AFTER_TIMEOUT
   if (auto) timeout = setTimeout(() => run(auto, null, true), delay || auto.delay)
 }
-function go(id, motion = ['DISSOLVE', null, 0.18], replace = false) {
+function go(id, motion = ['DISSOLVE', null, 0.18], replace = false, gameSlug) {
   id = Number(id)
+  const activeGame = slug && !catalog.get(slug)?.template
+  gameSlug ??= activeGame && gamePages.includes(id) && id !== 1 ? slug : ''
+  if (activeGame && ((comments.includes(num) && comments.includes(id)) || (num === 56 && id === 78)))
+    replace = true
   if (id === 6 && state.read && num !== 84) id = 84
   if (id === 7 && state.published && num !== state.published) id = state.published
   if ([142, 186].includes(id) || /· (Publish|Published|Profile)$/.test(screens[id]?.n || '')) {
     if (screens[id]?.c.some((n) => n.n === 'Bottom bar')) state.published = id
   }
-  if (!screens[id] || id === num) return
+  if (!screens[id] || (id === num && slug === gameSlug)) return
   if (!replace && !screens[num].events?.AFTER_TIMEOUT) {
     stack.push(remember())
-    history.pushState({ depth: stack.length }, '', '#' + id)
-  } else history.replaceState({ depth: stack.length }, '', '#' + id)
-  show(id, motion)
+    history.pushState({ depth: stack.length }, '', address(id, gameSlug))
+  } else history.replaceState({ depth: stack.length }, '', address(id, gameSlug))
+  show(id, motion, null, gameSlug)
 }
 function back() {
   if (stack.length && history.state?.depth) history.back()
@@ -174,6 +208,11 @@ function fromAddress() {
   const id = parseInt(location.hash.slice(1), 10)
   return screens[id] ? id : 3
 }
+function gameFromAddress(id) {
+  const token = location.hash.split('/')[1]
+  const game = catalog.get(token)
+  return game && gamePages.includes(id) && (!game.template || id === 1) ? token : ''
+}
 addEventListener('popstate', () => {
   if (!screens) return
   const id = fromAddress()
@@ -181,7 +220,8 @@ addEventListener('popstate', () => {
   const restore = stack[depth]
   if (depth < stack.length) stack.length = depth
   else if (depth > stack.length) stack.push(remember())
-  show(id, ['DISSOLVE', null, 0.16], restore?.id === id ? restore : null)
+  const token = gameFromAddress(id)
+  show(id, ['DISSOLVE', null, 0.16], restore?.id === id && restore.slug === token ? restore : null, token)
 })
 addEventListener('resize', () => current?.layout())
 addEventListener('focusout', () => requestAnimationFrame(() => current?.layout()))
@@ -315,9 +355,11 @@ async function start() {
     if (!response.ok) throw new Error('Screens unavailable')
     const data = await response.json()
     screens = data.screens
+    prepareLibrary(screens)
     state.vars = data.vars
     history.replaceState({ depth: 0 }, '', location.href)
-    show(fromAddress())
+    const id = fromAddress()
+    show(id, null, null, gameFromAddress(id))
     loading.remove()
   } catch (e) {
     console.error(e)

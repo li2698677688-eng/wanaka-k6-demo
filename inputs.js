@@ -60,7 +60,24 @@ const searchViews = {
   86: [8360, 8361, 8362, 6, 256, 83],
 }
 
-function search({ root, num, go, data }) {
+function gameResult(template, game, go) {
+  const row = template.cloneNode(true)
+  const [cover, title, subtitle] = row.children
+  row.removeAttribute('data-id')
+  row.querySelectorAll('[data-id]').forEach((node) => node.removeAttribute('data-id'))
+  row.dataset.game = game.slug
+  row.dataset.name = title.dataset.name = game.title
+  subtitle.dataset.name = game.genre ? game.genre + '  ·  ' + game.creator : game.creator
+  cover.dataset.name = game.title + ' / Cover'
+  showPhoto(cover, 'url("assets/' + game.cover + '")')
+  if (game.focus != null) cover.style.backgroundPosition = game.focus + '% 50%'
+  replaceText(title, game.title, 250)
+  replaceText(subtitle, subtitle.dataset.name, 250)
+  local(row, game.title + ' by ' + game.creator, () => go(71, undefined, false, game.slug))
+  return row
+}
+
+function search({ root, num, go, data, games = [] }) {
   const [id, headingId, first, step, top, pitch] = searchViews[num]
   const anchor = at(root, id)
   const heading = at(root, headingId)
@@ -72,6 +89,29 @@ function search({ root, num, go, data }) {
       .join(' ')
       .toLowerCase(),
   )
+  // Keep the search field and Back control reachable while scrolling a long result set.
+  let results
+  if (num === 57) {
+    const plane = rows[0].parentElement
+    plane.classList.add('local-search-plane')
+    results = document.createElement('div')
+    results.className = 'layer scroll v'
+    results.style.top = top + 'px'
+    results.setAttribute('role', 'region')
+    results.setAttribute('aria-label', 'Games')
+    plane.append(results)
+    rows.forEach((row, index) => {
+      row.style.top = index * pitch + 'px'
+      results.append(row)
+    })
+    for (const game of games) {
+      const row = gameResult(rows[0], game, go)
+      row.classList.add('local-missing')
+      results.append(row)
+      rows.push(row)
+      keys.push([game.title, game.creator, game.genre].join(' ').toLowerCase())
+    }
+  }
   const placeholder = anchor.textContent
   let count = rows.length
   const input = field(anchor, {
@@ -93,10 +133,11 @@ function search({ root, num, go, data }) {
   input.addEventListener('input', () => {
     const query = input.value.trim().replace(/^@/, '').toLowerCase()
     count = 0
+    if (results) results.scrollTop = 0
     rows.forEach((row, i) => {
-      const found = keys[i].includes(query)
+      const found = query ? keys[i].includes(query) : !row.dataset.game
       row.classList.toggle('local-missing', !found)
-      if (found) row.style.top = top + pitch * count++ + 'px'
+      if (found) row.style.top = (results ? 0 : top) + pitch * count++ + 'px'
     })
     heading.textContent = query ? (count ? 'Results' : 'No results found') : title
   })
@@ -265,10 +306,13 @@ function keyboard({ root, num, go }, input, submit, initialSelection = 0) {
   }
 }
 
-function displayComments({ root, data, num }) {
+function displayComments({ root, data, num, game }) {
   const scroll = named(root, 'Comments / scroll')
   const heading = named(root, 'Discussion sheet').querySelector('.text')
-  if (data.posts.length) heading.textContent = (num === 67 ? 12 : 231) + data.posts.length + ' comments'
+  if (game || data.posts.length) {
+    const count = (game?.comments ?? (num === 67 ? 12 : 231)) + data.posts.length
+    heading.textContent = count + (count === 1 ? ' comment' : ' comments')
+  }
   const feedback = at(root, 9951)
   if (feedback) {
     if (!data.justPosted) hide(feedback)
@@ -317,7 +361,7 @@ function displayComments({ root, data, num }) {
 }
 
 function comments(ctx) {
-  const { root, num, go, state, data, notify } = ctx
+  const { root, num, go, state, data, notify, game } = ctx
   displayComments(ctx)
   for (const row of root.querySelectorAll('[data-name^="Comment / "]')) {
     const name = row.dataset.name.split(' / ')[1]
@@ -362,8 +406,10 @@ function comments(ctx) {
     data.posts.unshift(text)
     data.justPosted = true
     delete data.commentDraft
-    state.vars['52117:28192'] = text
-    state.vars['52117:28193'] = String(231 + data.posts.length)
+    state.vars[game ? game.slug + ':latest' : '52117:28192'] = text
+    state.vars[game ? game.slug + ':count' : '52117:28193'] = String(
+      (game?.comments ?? 231) + data.posts.length,
+    )
     input.blur()
     go(28)
   }
@@ -532,7 +578,13 @@ export function bindInputs(ctx) {
   if (searchViews[num]) search(ctx)
   if (num === 81) profile(ctx)
   else showProfile(ctx)
-  if ([11, 12, 28, 62, 83].includes(num)) comments(ctx)
+  if ([11, 12, 28, 62, 83].includes(num)) {
+    const game = ctx.game
+    const discussion = game
+      ? { ...ctx, data: game.discussion, go: (id) => ctx.go(id, undefined, false, game.slug) }
+      : ctx
+    comments(discussion)
+  }
   if (num === 61 && data.posts.length) at(ctx.root, 10000).textContent = String(231 + data.posts.length)
   if (data.ember.length) {
     for (const el of ctx.root.querySelectorAll('[data-name="chat"] .text, [data-name="Discussion"] .text')) {

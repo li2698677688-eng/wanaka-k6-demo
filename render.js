@@ -23,7 +23,7 @@ function paint(el, node) {
     const style = target.style
     bg.push(asset(file))
     let size = mode === 'FIT' ? 'contain' : 'cover'
-    let pos = '50% 50%'
+    let pos = (node.focus ?? 50) + '% 50%'
     if (matrix && mode === 'CROP') {
       const [x, , u, , , v] = matrix,
         y = matrix[4]
@@ -33,7 +33,8 @@ function paint(el, node) {
     }
     style.backgroundSize = (node.gradient ? '100% 100%,' : '') + size
     style.backgroundPosition = (node.gradient ? '0 0,' : '') + pos
-    style.backgroundImage = bg.join(',')
+    if (node.lazy) target.dataset.poster = bg.join(',')
+    else style.backgroundImage = bg.join(',')
   } else if (bg.length) s.backgroundImage = bg.join(',')
   if (node.r) s.borderRadius = [].concat(node.r).map(px).join(' ')
   const shadows = []
@@ -101,6 +102,7 @@ function makeLayer(n, vars) {
   el.className = 'layer'
   el.dataset.id = n.id
   el.dataset.name = n.n
+  if (n.game) el.dataset.game = n.game
   el.hidden = n.v ? !vars[n.v] : !!n.hide
   if (n.v || n.vt) el.dataset.bound = ''
   Object.assign(el.style, { left: px(x), top: px(y), width: px(w), height: px(h) })
@@ -172,10 +174,26 @@ export function present(f, num, vars) {
   const items = f.c.map((n) => {
     const el = makeLayer(n, vars)
     const home = n.n.endsWith('Home indicator')
-    const fixed = home || n.status || dock === n || footer === n
+    const pinned = num === 3 && n.n === 'Top navigation'
+    const fixed = pinned || home || n.status || dock === n || footer === n
     ;(fixed ? scene : plane).append(el)
-    return { el, n, fixed, home }
+    return { el, n, fixed, home, pinned }
   })
+  let posters
+  if (plane.querySelector('[data-poster]')) {
+    posters = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          if (!isIntersecting) continue
+          target.style.backgroundImage = target.dataset.poster
+          delete target.dataset.poster
+          posters.unobserve(target)
+        }
+      },
+      { root: plane.querySelector('[data-name="Game library"]') || viewport, rootMargin: '650px 0px' },
+    )
+    plane.querySelectorAll('[data-poster]').forEach((el) => posters.observe(el))
+  }
   const turntable = items.find((o) => o.n.n === 'Turntable' && o.n.b[1] < 125 && o.n.b[3] >= 330)
   const chatSheet = items.some((o) => o.n.n === 'Discussion sheet')
   if (f.events?.ON_DRAG) {
@@ -221,15 +239,16 @@ export function present(f, num, vars) {
     })
     frame.dataset.scale = scale
     viewport.style.bottom = px(h - flowEnd - trimB)
-    plane.style.top = px(-trimT)
-    plane.style.height = px(surfaceH)
+    if (num === 3) viewport.style.top = px(103 - trimT)
+    plane.style.top = px(num === 3 ? -103 : -trimT)
+    if (num !== 3) plane.style.height = px(surfaceH)
     const turnDelta = turntable ? Math.max(-turntable.n.b[3] * 0.46, delta) : 0
     const shift = Math.max(-125, delta)
     const shortfall = Math.min(0, delta - shift)
     let compress = 0
     if (footer) compress = delta
     if (num === 3 && delta < 0) compress = Math.max(-150, delta)
-    for (const { el, n, home, fixed } of items) {
+    for (const { el, n, home, fixed, pinned } of items) {
       const [, y, , nh] = n.b
       if (num === 3 && !fixed) {
         el.style.height = px(nh)
@@ -244,6 +263,10 @@ export function present(f, num, vars) {
       if (n.status || home) {
         el.hidden = native || (wide && (rotate || W < 1000))
         if (home) el.style.top = px(realH - h + y)
+        continue
+      }
+      if (pinned) {
+        el.style.top = px(y - trimT)
         continue
       }
       if (fixed) {
@@ -395,7 +418,7 @@ export function present(f, num, vars) {
         const change = Math.max(380 - nh, compress)
         el.style.height = px(nh + change)
         el.style.backgroundSize = n.gradient ? '100% 100%, cover' : 'cover'
-        el.style.backgroundPosition = n.gradient ? '0 0, center' : 'center'
+        el.style.backgroundPosition = (n.gradient ? '0 0, ' : '') + (n.focus ?? 50) + '% 50%'
         if (!change) paint(el, n)
         for (const child of el.children) {
           const cn = layers.get(child)
@@ -406,7 +429,6 @@ export function present(f, num, vars) {
         }
         plane.style.height = px(flowEnd + change)
       } else if (num === 3 && (compress || delta >= 0)) {
-        plane.style.height = px(flowEnd + Math.max(compress, delta))
         const trim = Math.max(-144, compress)
         if (delta >= 0) el.style.top = px(y + delta * (y < 105 ? 0 : y < 480 ? 0.34 : 0.83))
         else if (y >= 105) {
@@ -419,9 +441,9 @@ export function present(f, num, vars) {
               ? lift * 0.48
               : hero
                 ? lift + (y === 329 ? cut / 2 : 0)
-                : card
-                  ? trim * 0.82
-                  : trim * 0.76
+                : n.game
+                  ? trim
+                  : trim * (card ? 0.82 : 0.76)
           el.style.top = px(y + dy)
           if (hero) {
             const crop = nh > 200 ? cut : cut / 2
@@ -442,7 +464,11 @@ export function present(f, num, vars) {
         }
       } else if (!dock && delta > 0 && y >= h - 135) el.style.top = px(y + delta)
     }
+    if (num === 3) {
+      const last = items.at(-1).el
+      plane.style.height = px(parseFloat(last.style.top) + parseFloat(last.style.height) + 14)
+    }
     placeControls(plane, num)
   }
-  return { frame, scene, layout, viewport }
+  return { frame, scene, layout, viewport, dispose: () => posters?.disconnect() }
 }

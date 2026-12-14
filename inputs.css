@@ -53,6 +53,13 @@ input.local-field::placeholder {
 .local-missing {
   display: none !important;
 }
+.plane.local-search-plane {
+  height: auto !important;
+  bottom: 0;
+}
+.local-search-plane > .scroll {
+  inset: auto 0 24px;
+}
 .local-line {
   display: block !important;
   overflow: hidden !important;

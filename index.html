@@ -12,7 +12,15 @@
     <link rel="preload" href="screens.json" as="fetch" crossorigin />
     <link rel="preload" href="fonts/Poppins_600SemiBold.ttf" as="font" crossorigin />
     <link rel="preload" href="fonts/inter-latin-500-normal.woff2" as="font" crossorigin />
-    <link rel="preload" href="assets/79561330d0429578.png" as="image" />
+    <script>
+      if (!location.hash || location.hash === '#3') {
+        const cover = document.createElement('link')
+        cover.rel = 'preload'
+        cover.as = 'image'
+        cover.href = 'assets/79561330d0429578.png'
+        document.head.append(cover)
+      }
+    </script>
     <link rel="stylesheet" href="app.css" />
     <link rel="stylesheet" href="inputs.css" />
     <script type="module" src="app.js"></script>

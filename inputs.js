@@ -622,6 +622,8 @@ export function bindInputs(ctx) {
     post.style.top = '96px'
     post.style.padding = '16px 0'
     post.style.width = '100%'
+    const space = feed.querySelector('.dock-space')
+    if (space) space.style.marginTop = post.offsetHeight + 'px'
     for (const row of feed.querySelectorAll('[data-name^="Feed / "]')) {
       row.style.top = parseFloat(row.style.top) + post.offsetHeight + 'px'
     }

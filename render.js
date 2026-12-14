@@ -103,6 +103,7 @@ function makeLayer(n, vars) {
   el.dataset.id = n.id
   el.dataset.name = n.n
   if (n.game) el.dataset.game = n.game
+  if (n.current) el.setAttribute('aria-current', 'page')
   el.hidden = n.v ? !vars[n.v] : !!n.hide
   if (n.v || n.vt) el.dataset.bound = ''
   Object.assign(el.style, { left: px(x), top: px(y), width: px(w), height: px(h) })
@@ -171,14 +172,16 @@ export function present(f, num, vars) {
   const footer = f.c.find((n) => n.n === 'Game & reactions')
   const height = f.b[3]
   const artEnd = dock?.b[1] ?? height
-  const items = f.c.map((n) => {
-    const el = makeLayer(n, vars)
-    const home = n.n.endsWith('Home indicator')
-    const pinned = num === 3 && n.n === 'Top navigation'
-    const fixed = pinned || home || n.status || dock === n || footer === n
-    ;(fixed ? scene : plane).append(el)
-    return { el, n, fixed, home, pinned }
-  })
+  const items = f.c
+    .filter((n) => !(f.tab && n === dock))
+    .map((n) => {
+      const el = makeLayer(n, vars)
+      const home = n.n.endsWith('Home indicator')
+      const pinned = num === 3 && n.n === 'Top navigation'
+      const fixed = pinned || home || n.status || dock === n || footer === n
+      ;(fixed ? scene : plane).append(el)
+      return { el, n, fixed, home, pinned }
+    })
   let posters
   if (plane.querySelector('[data-poster]')) {
     posters = new IntersectionObserver(
@@ -220,7 +223,15 @@ export function present(f, num, vars) {
     const bottomInset = (parseFloat(css.getPropertyValue('--safe-b')) || 0) / scale
     const native = mobile && (topInset > 0 || realH < h - 24 || /iPhone|Android/i.test(navigator.userAgent))
     const trimT = native ? Math.min(44, 51 - topInset) : 0
-    const trimB = native ? Math.min(21, 26 - bottomInset) : 0
+    let trimB = native ? Math.min(21, 26 - bottomInset) : 0
+    if (f.tab) {
+      // Use screen points on phones, even when the source art is scaled.
+      const size = mobile ? 56 / scale : 58
+      const base = native ? Math.max(10 / scale, bottomInset) : 24
+      trimB = h - artEnd - size - base - 6
+      scene.style.setProperty('--dock-size', px(size))
+      scene.style.setProperty('--dock-bottom', px(base))
+    }
     const delta = realH + trimT + trimB - h
     const flowEnd = footer?.b[1] ?? artEnd
     const maxY = flowEnd + delta
@@ -238,7 +249,9 @@ export function present(f, num, vars) {
         (rotate ? 'translateX(' + px(realH * scale) + ') rotate(90deg) ' : '') + 'scale(' + scale + ')',
     })
     frame.dataset.scale = scale
-    viewport.style.bottom = px(h - flowEnd - trimB)
+    const clearance = h - artEnd - trimB
+    viewport.style.bottom = px(f.tab && !footer ? 0 : h - flowEnd - trimB)
+    if (f.tab && !footer) viewport.style.scrollPaddingBottom = px(clearance)
     if (num === 3) viewport.style.top = px(103 - trimT)
     plane.style.top = px(num === 3 ? -103 : -trimT)
     if (num !== 3) plane.style.height = px(surfaceH)
@@ -411,8 +424,22 @@ export function present(f, num, vars) {
         continue
       }
       if (n.scroll === 'VERTICAL' && y + nh >= flowEnd - 115) {
-        el.style.height = px(Math.max(130, nh + delta))
-        plane.style.height = px(maxY)
+        const extend = f.tab && y + nh >= flowEnd - 1 ? clearance : 0
+        el.style.height = px(Math.max(130, nh + delta) + extend)
+        if (extend) {
+          // Extend the content under the glass; let the last row clear it.
+          const end = Math.max(...n.c.map((c) => c.b[1] + c.b[3]))
+          let space = el.querySelector('.dock-space')
+          if (!space) {
+            space = document.createElement('div')
+            space.className = 'dock-space'
+            el.append(space)
+          }
+          space.style.cssText =
+            'position:absolute;width:1px;pointer-events:none;top:' + px(end) + ';height:' + px(extend + 12)
+          el.style.scrollPaddingBottom = px(extend)
+        }
+        plane.style.height = px(maxY + extend)
       }
       if (n.n === 'Game viewport' && footer) {
         const change = Math.max(380 - nh, compress)
@@ -466,9 +493,9 @@ export function present(f, num, vars) {
     }
     if (num === 3) {
       const last = items.at(-1).el
-      plane.style.height = px(parseFloat(last.style.top) + parseFloat(last.style.height) + 14)
+      plane.style.height = px(parseFloat(last.style.top) + parseFloat(last.style.height) + 14 + clearance)
     }
     placeControls(plane, num)
   }
-  return { frame, scene, layout, viewport, dispose: () => posters?.disconnect() }
+  return { frame, scene, layout, viewport, tab: f.tab, dispose: () => posters?.disconnect() }
 }

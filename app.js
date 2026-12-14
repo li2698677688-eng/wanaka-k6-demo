@@ -1,9 +1,10 @@
-import { layers, present } from './render.js?v=3'
+import { layers, present } from './render.js?v=4'
 import { bindSession } from './session.js?v=2'
-import { bindInputs } from './inputs.js?v=3'
+import { bindInputs } from './inputs.js?v=4'
 import { games } from './catalog.js'
 import { gameScreen, prepareLibrary, catalog, comments, gamePages } from './library.js'
 import { bindFeatured } from './featured.js'
+import { createDock, prepareNavigation, isFriends } from './navigation.js'
 
 const app = document.querySelector('#app')
 const notice = document.querySelector('#notice')
@@ -11,6 +12,9 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 const state = { vars: {} }
 const stack = []
 const positions = new Map()
+let home = 3
+let friends = 5
+let profile = 7
 let featured = { id: 1, slug: '' }
 let slug = ''
 const address = (id, game) => '#' + id + (game ? '/' + game : '')
@@ -21,6 +25,17 @@ let screens,
   toast,
   gesture,
   skipClickUntil = 0
+
+const mountDock = createDock((name) => {
+  if (name === 'Featured') return go(featured.id, undefined, false, featured.slug)
+  const destination = { Home: home, Messages: 6, You: profile, Create: 59 }[name]
+  if (num === destination) {
+    const list = current.scene.querySelector('.scroll.v') || current.viewport
+    list.scrollTo({ top: 0, behavior: reduce.matches ? 'instant' : 'smooth' })
+    return
+  }
+  go(destination)
+})
 
 function notify(message) {
   clearTimeout(toast)
@@ -66,8 +81,8 @@ function run(event, el, timed = false) {
       navigator.clipboard.writeText(url.href).catch(() => notify('Copy the page address to share'))
     else notify('Copy the page address to share')
   }
-  if (event.go === 1 && actionName === 'Featured') {
-    go(featured.id, event.motion, false, featured.slug)
+  if (actionName === 'Friends' && el.closest('[data-name="Home sections"]')) {
+    go(friends, event.motion)
   } else if (event.go) go(event.go, event.motion, timed, event.slug)
   else if (event.set) updateVariables(current.scene)
 }
@@ -86,6 +101,11 @@ function remember() {
 function animate(previous, next, motion) {
   if (!previous || !motion || reduce.matches) {
     previous?.frame.remove()
+    return
+  }
+  if (previous.tab && next.tab) {
+    previous.frame.remove()
+    next.viewport.animate([{ opacity: 0.58 }, { opacity: 1 }], { duration: 165, easing: 'ease-out' })
     return
   }
   previous.frame.inert = true
@@ -149,17 +169,21 @@ function show(id, motion, saved, gameSlug = '') {
   clearTimeout(timeout)
   const previous = current
   previous?.dispose()
-  if (previous && [3, 417].includes(num)) positions.set(num, remember())
+  if (previous?.tab && !slug) positions.set(num, remember())
   if (!saved && positions.has(id)) saved = positions.get(id)
   slug = gameSlug
   const game = catalog.get(slug)
   const data = gameScreen(screens, id, game, state.vars)
   num = id
   if ([1, 18, 41, 61].includes(num)) featured = { id: num, slug }
+  if (data.tab === 'You' && num !== 207) profile = num
+  if (isFriends(num)) friends = num
+  if (isFriends(num) || [3, 417, 418].includes(num)) home = num
   current = present(data, num, state.vars)
   const { frame, scene, layout, viewport } = current
   app.append(frame)
   layout()
+  if (data.tab) mountDock(scene, data.tab, !state.read && data.tab !== 'Messages')
   bindInputs({ root: scene, num, go, state, back, notify, games, game: game?.template ? null : game })
   bindFeatured(current, num, slug, (next) => go(next.id, null, true, next.slug))
   if (saved?.search) {
@@ -356,6 +380,7 @@ async function start() {
     const data = await response.json()
     screens = data.screens
     prepareLibrary(screens)
+    prepareNavigation(screens)
     state.vars = data.vars
     history.replaceState({ depth: 0 }, '', location.href)
     const id = fromAddress()

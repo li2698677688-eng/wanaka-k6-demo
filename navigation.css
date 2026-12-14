@@ -1,0 +1,172 @@
+/* One continuous glass surface for navigation and a distinct creation action. */
+.tab-dock {
+  position: absolute;
+  z-index: 4;
+  left: 16px;
+  right: 16px;
+  bottom: var(--dock-bottom);
+  height: var(--dock-size);
+  display: flex;
+  gap: 12px;
+  pointer-events: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tab-dock nav,
+.tab-dock button[data-name='Create'] {
+  pointer-events: auto;
+  border-radius: 100px;
+  background: linear-gradient(166deg, #ffffff0d, transparent 48%, #ffffff05), #282b32c7;
+  -webkit-backdrop-filter: blur(23px) saturate(155%) brightness(0.82);
+  backdrop-filter: blur(23px) saturate(155%) brightness(0.82);
+  box-shadow:
+    inset 0 1px 1px #ffffff50,
+    inset 0 0 0 1px #ffffff1f,
+    inset 0 -1px 1px #ffffff18,
+    0 5px 18px #0003,
+    0 1px 4px #0002;
+}
+.tab-dock nav {
+  display: flex;
+  flex: 1;
+  padding: 4px;
+  position: relative;
+  touch-action: pan-y pinch-zoom;
+}
+.tab-dock nav::before {
+  content: '';
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / 4);
+  border-radius: inherit;
+  background: #ffffff1a;
+  box-shadow: inset 0 1px 1px #ffffff0f;
+  transform: translateX(calc(var(--position, 0) * 100%));
+  transition:
+    transform 0.29s cubic-bezier(0.2, 0.9, 0.28, 1),
+    opacity 0.16s;
+  pointer-events: none;
+}
+.tab-dock[data-active='Create'] nav:not(.dragging)::before {
+  opacity: 0;
+}
+.tab-dock nav.dragging::before {
+  transform: translateX(calc(var(--position) * 100%)) scale(1.06, 1.09);
+  background: #ffffff29;
+  box-shadow:
+    inset 0 1px 2px #ffffff6b,
+    inset 0 -1px 1px #ffffff47;
+  transition: none;
+}
+.tab-dock button {
+  flex: 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  padding: 0;
+  background: transparent;
+  color: #d4d2d9;
+  transition: color 0.15s;
+}
+.tab-dock nav button::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+  border-radius: inherit;
+}
+.tab-dock button[data-name='Create'] {
+  flex: 0 0 var(--dock-size);
+  color: white;
+  touch-action: manipulation;
+  transition: transform 0.19s cubic-bezier(0.18, 0.8, 0.2, 1);
+}
+.tab-dock button[aria-current] {
+  color: white;
+}
+.tab-dock button[data-name='Create'][aria-current] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.tab-dock button[data-name='Create']:active {
+  transform: scale(0.92);
+}
+.tab-dock svg {
+  width: calc(var(--dock-size) * 0.515);
+  height: auto;
+  pointer-events: none;
+  transition: transform 0.2s cubic-bezier(0.2, 0.85, 0.28, 1);
+}
+.tab-dock button:active svg {
+  transform: scale(0.88);
+}
+.tab-dock button[data-name='Create'] svg {
+  width: calc(var(--dock-size) * 0.56);
+}
+.tab-dock .filled,
+.tab-dock .pixels,
+.tab-dock nav [aria-current] .outline {
+  display: none;
+}
+.tab-dock nav [aria-current] .filled {
+  display: inline;
+}
+:root[data-icons='pixel'] .tab-dock :is(.outline, .filled) {
+  display: none;
+}
+:root[data-icons='pixel'] .tab-dock .pixels {
+  display: inline;
+}
+.tab-dock [data-name='Unread'] {
+  position: absolute;
+  left: calc(50% + var(--dock-size) * 0.165);
+  top: calc(50% - var(--dock-size) * 0.275);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff8d86;
+  box-shadow: 0 0 0 1.5px #373940;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-dock nav::before,
+  .tab-dock button,
+  .tab-dock svg {
+    transition: none !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .tab-dock nav,
+  .tab-dock button[data-name='Create'] {
+    background: #303239;
+  }
+  .tab-dock nav::before {
+    background: #ffffff30;
+  }
+  .tab-dock button {
+    color: #eeedf1;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tab-dock nav,
+  .tab-dock button[data-name='Create'] {
+    background: #303239;
+  }
+}
+
+/* Keep the second level distinct from Home's underlined tabs. */
+.layer[data-name='Friends sections']::before,
+.layer[data-name='Friends sections'] > [aria-current]::before {
+  content: '';
+  position: absolute;
+  inset: 5px 0 0;
+  background: #0e0f135e;
+  border-radius: 14px;
+}
+.layer[data-name='Friends sections'] > .layer {
+  margin-top: 5px;
+}
+.layer[data-name='Friends sections'] > [aria-current]::before {
+  inset: 3px;
+  background: #34363e;
+  border-radius: 11px;
+}

@@ -1,4 +1,4 @@
-import { artwork, placeControls, tone } from './appearance.js'
+import { artwork, placeControls, tone } from './appearance.js?v=5'
 
 // Positions and crop matrices use each component's own Figma coordinate system.
 const px = (v) => v + 'px'

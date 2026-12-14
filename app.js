@@ -1,10 +1,10 @@
-import { layers, present } from './render.js?v=4'
+import { layers, present } from './render.js?v=5'
 import { bindSession } from './session.js?v=2'
 import { bindInputs } from './inputs.js?v=4'
 import { games } from './catalog.js'
 import { gameScreen, prepareLibrary, catalog, comments, gamePages } from './library.js'
 import { bindFeatured } from './featured.js'
-import { createDock, prepareNavigation, isFriends } from './navigation.js'
+import { createDock, prepareNavigation, isFriends } from './navigation.js?v=5'
 
 const app = document.querySelector('#app')
 const notice = document.querySelector('#notice')
@@ -26,7 +26,8 @@ let screens,
   gesture,
   skipClickUntil = 0
 
-const mountDock = createDock((name) => {
+let mountDock
+function selectTab(name) {
   if (name === 'Featured') return go(featured.id, undefined, false, featured.slug)
   const destination = { Home: home, Messages: 6, You: profile, Create: 59 }[name]
   if (num === destination) {
@@ -35,7 +36,7 @@ const mountDock = createDock((name) => {
     return
   }
   go(destination)
-})
+}
 
 function notify(message) {
   clearTimeout(toast)
@@ -381,6 +382,7 @@ async function start() {
     screens = data.screens
     prepareLibrary(screens)
     prepareNavigation(screens)
+    mountDock = createDock(screens[3], selectTab)
     state.vars = data.vars
     history.replaceState({ depth: 0 }, '', location.href)
     const id = fromAddress()

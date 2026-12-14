@@ -24,13 +24,15 @@ const violetInks = {
   '#191a1e': '#ffffff', '#172000': '#ffffff',
 }
 
-function source(file) {
+function source(file, tint) {
   const violet = root.dataset.theme === 'violet'
   if (violet && illustrations[file]) return svgUrl(illustrations[file])
   const round = root.dataset.icons === 'rounded'
-  if (!icons[file] || (!round && !(violet && tintedPixels[file]))) return 'assets/' + file
+  const colorPixel = (violet || tint) && tintedPixels[file]
+  if (!icons[file] || (!round && !colorPixel)) return 'assets/' + file
   const [shape, original] = icons[file]
-  const ink = !violet ? original : shape === 'K5 / Tabs / Create' ? '#ffa5eb' : violetInks[original] || original
+  const themeInk = shape === 'K5 / Tabs / Create' ? '#ffa5eb' : violetInks[original] || original
+  const ink = tint || (violet ? themeInk : original)
   const key = (round ? shape : file) + ink
   if (!cache.has(key)) {
     const svg = round ? glyphs[shape] : tintedPixels[file]
@@ -39,10 +41,11 @@ function source(file) {
   return cache.get(key)
 }
 
-export function artwork(file) {
+export function artwork(file, tint) {
   const img = document.createElement('img')
   img.dataset.asset = file
-  img.src = source(file)
+  if (tint) img.dataset.tint = tint
+  img.src = source(file, tint)
   img.alt = ''
   img.draggable = false
   return img
@@ -77,15 +80,19 @@ for (const [key, values] of Object.entries(choices)) {
   controls.append(group)
 }
 
+export function syncArtwork(container) {
+  for (const img of container.querySelectorAll('img[data-asset]')) {
+    const url = source(img.dataset.asset, img.dataset.tint)
+    if (img.getAttribute('src') !== url) img.src = url
+  }
+}
+
 function update() {
   for (const button of controls.querySelectorAll('button')) {
     const key = button.dataset.icons ? 'icons' : 'theme'
     button.setAttribute('aria-pressed', String(button.dataset[key] === root.dataset[key]))
   }
-  for (const img of document.querySelectorAll('img[data-asset]')) {
-    const url = source(img.dataset.asset)
-    if (img.getAttribute('src') !== url) img.src = url
-  }
+  syncArtwork(document)
   document.querySelector('link[rel="icon"]').href = source('fdc7b12817030c17.svg')
   if (document.querySelector('header'))
     root.style.setProperty('--review-arrow', 'url("' + source('7e4b113144539ecd.svg') + '")')

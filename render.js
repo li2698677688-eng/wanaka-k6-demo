@@ -1,3 +1,5 @@
+import { artwork, placeControls, tone } from './appearance.js'
+
 // Positions and crop matrices use each component's own Figma coordinate system.
 const px = (v) => v + 'px'
 const asset = (file) => 'url("assets/' + file + '")'
@@ -5,8 +7,8 @@ export const layers = new WeakMap()
 function paint(el, node) {
   const s = el.style
   if (node.color) {
-    if (node.k === 'TEXT') s.color = node.color
-    else s.backgroundColor = node.color
+    if (node.k === 'TEXT') s.color = tone(node.color, node)
+    else s.backgroundColor = tone(node.color, node)
   }
   const bg = []
   if (node.gradient) bg.push(node.gradient)
@@ -37,7 +39,7 @@ function paint(el, node) {
   const shadows = []
   if (node.line?.[0]?.[0]) {
     const [[color], width, align] = node.line
-    shadows.push((align === 'INSIDE' ? 'inset ' : '') + '0 0 0 ' + px(width) + ' ' + color)
+    shadows.push((align === 'INSIDE' ? 'inset ' : '') + '0 0 0 ' + px(width) + ' ' + tone(color))
   }
   for (const [kind, r, offset, rgba] of node.fx || []) {
     if (kind === 'LAYER_BLUR') s.filter = 'blur(' + px(r / 2) + ')'
@@ -110,15 +112,17 @@ function makeLayer(n, vars) {
   if (n.progress) el.classList.add('progress')
   if (n.label) {
     el.classList.add('label')
-    el.style.color = n.labelColor
+    el.style.color = n.labelColor === '#191a1e' ? 'var(--on-action)' : tone(n.labelColor)
     el.style.fontSize = px(n.size)
     el.textContent = n.label
   }
+  if ((n.t || n.label)?.startsWith('+ ')) {
+    el.classList.add('inline-plus')
+    el.textContent = el.textContent.slice(1).trimStart()
+    el.prepend(artwork(n.label ? '40147ea8d4a40b39.svg' : '700d10d6ae6a1c1e.svg'))
+  }
   if (n.svg) {
-    const icon = document.createElement('img')
-    icon.src = 'assets/' + n.svg
-    icon.alt = ''
-    icon.draggable = false
+    const icon = artwork(n.svg)
     icon.className = 'art'
     el.append(icon)
   }
@@ -438,6 +442,7 @@ export function present(f, num, vars) {
         }
       } else if (!dock && delta > 0 && y >= h - 135) el.style.top = px(y + delta)
     }
+    placeControls(plane, num)
   }
   return { frame, scene, layout, viewport }
 }

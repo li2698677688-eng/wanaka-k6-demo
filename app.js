@@ -1,5 +1,5 @@
-import { layers, present } from './render.js'
-import { bindSession } from './session.js'
+import { layers, present } from './render.js?v=2'
+import { bindSession } from './session.js?v=2'
 import { bindInputs } from './inputs.js'
 
 const app = document.querySelector('#app')
@@ -311,7 +311,7 @@ addEventListener('keydown', (e) => {
 async function start() {
   const loading = document.getElementById('loading')
   try {
-    const response = await fetch('screens.json')
+    const response = await fetch('screens.json?v=2')
     if (!response.ok) throw new Error('Screens unavailable')
     const data = await response.json()
     screens = data.screens

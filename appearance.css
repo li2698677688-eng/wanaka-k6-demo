@@ -1,0 +1,120 @@
+:root {
+  --accent: #c0f000;
+  --highlight: var(--accent);
+  --tab-text: var(--highlight);
+  --on-accent: #172000;
+  --soft: #c9dc91;
+  --action: #fff;
+  --on-action: #191a1e;
+  --tint: #33382c;
+  --chosen: #343b22;
+  --outgoing: #364624;
+  --notice-tint: #39432e;
+  --download: #4e5925;
+  --tab-tint: #c0f0001c;
+  --faint: #c0f00008;
+  --selection: #c0f0000b;
+  --selection-strong: #c0f0000f;
+}
+:root[data-theme=violet] {
+  --accent: #5461e5;
+  --highlight: #b0b9ff;
+  --soft: var(--highlight);
+  --tab-text: #f6f6f8;
+  --on-accent: #fff;
+  --action: var(--accent);
+  --on-action: #fff;
+  --tint: #30334b;
+  --chosen: #353859;
+  --outgoing: #353e79;
+  --notice-tint: #393e60;
+  --download: #4b527a;
+  --tab-tint: #b0b9ff21;
+  --faint: #b0b9ff08;
+  --selection: #b0b9ff0b;
+  --selection-strong: #b0b9ff0f;
+}
+:root[data-theme=violet] [data-name=Games] { --tab-tint: #ffcd501c }
+:root[data-theme=violet] [data-name=Friends] { --tab-tint: #8bdbff1c }
+:root[data-theme=violet] [data-name=Messages] { --tab-tint: #93ea851c }
+:root[data-theme=violet] [data-name=You] { --tab-tint: #bda3ff1c }
+.appearance {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--target, 44px);
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.plane > .appearance { position: absolute; right: 16px }
+body > .appearance { display: none }
+@media (min-width: 940px) {
+  body:not(:has(.device.wide)) > .appearance {
+    display: flex;
+    position: fixed;
+    top: 24px;
+    left: calc(50% + 230px);
+  }
+}
+header .appearance { justify-content: flex-end; margin-top: 2px; margin-bottom: 2px }
+header .appearance > span:first-child { margin-right: auto; color: var(--muted); font-size: 14px }
+@media (max-width: 339px) {
+  header .appearance > span:first-child { display: none }
+}
+.appearance [role=group] {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  background: #2c2e35;
+  border-radius: 17px;
+  padding: 0 3px;
+}
+.appearance button {
+  display: grid;
+  position: relative;
+  place-items: center;
+  isolation: isolate;
+  height: var(--target, 44px);
+  min-width: 40px;
+  font: 600 13px/1 Inter, sans-serif;
+  padding: 0 12px;
+  color: #c7c9d4;
+  background: transparent;
+  border-radius: 14px;
+  touch-action: manipulation;
+}
+.appearance button:active { scale: .96 }
+.appearance button[data-icons][aria-pressed=true] { color: var(--bg) }
+.appearance button[data-icons][aria-pressed=true]::before {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 14px) 0;
+  z-index: -1;
+  background: var(--ink);
+  border-radius: 14px;
+}
+.appearance button[data-theme] { padding: 0; min-width: 38px }
+.appearance button[data-theme]::before {
+  content: '';
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #5461e5;
+}
+.appearance button[data-theme=lime]::before { background: #c0f000 }
+.appearance button[data-theme][aria-pressed=true]::before {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 2px;
+}
+.appearance button[data-theme][aria-pressed=true]::after {
+  position: absolute;
+  content: '';
+  width: 8px;
+  height: 4px;
+  border: solid var(--on-accent);
+  border-width: 0 0 2px 2px;
+  transform: translateY(-1px) rotate(-45deg);
+}
+.layer.inline-plus { display: flex; align-items: center; justify-content: center; gap: 6px }
+.inline-plus img { width: 1em; height: 1em; pointer-events: none }

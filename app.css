@@ -37,7 +37,6 @@
 :root {
   --ink: #f6f6f8;
   --bg: #191a1e;
-  --lime: #c0f000;
   --bar: #15161a;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
@@ -49,7 +48,7 @@
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
-  caret-color: var(--lime);
+  caret-color: var(--highlight);
 }
 * {
   box-sizing: border-box;
@@ -111,7 +110,7 @@ button {
   padding: 12px 24px;
 }
 ::selection {
-  background: var(--lime);
+  background: var(--highlight);
   color: #191a1e;
 }
 .device {
@@ -233,7 +232,7 @@ button {
 }
 .layer:focus-visible,
 button:focus-visible {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--highlight);
   outline-offset: -2px;
 }
 .layer[aria-pressed]:focus-visible {
@@ -323,7 +322,7 @@ button:focus-visible {
 }
 @keyframes busy {
   40% {
-    background-color: var(--lime);
+    background-color: var(--highlight);
     translate: 0 -3px;
   }
   80% {

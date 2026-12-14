@@ -43,7 +43,7 @@ function preferences(root, num, state, notify) {
     selected = label
     for (const el of options) {
       const chosen = el.dataset.name === selected
-      el.style.backgroundColor = chosen ? '#343b22' : '#232429'
+      el.style.backgroundColor = chosen ? 'var(--chosen)' : '#232429'
       el.setAttribute('aria-pressed', String(chosen))
       if (chosen) el.append(check)
     }

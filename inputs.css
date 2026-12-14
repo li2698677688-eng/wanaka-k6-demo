@@ -17,7 +17,7 @@ button.local-send:active {
 .local-action:focus-visible,
 button.local-send:focus-visible,
 .local-box:focus-within {
-  outline: 2px solid #c0f000;
+  outline: 2px solid var(--highlight);
   outline-offset: 2px;
 }
 input.local-field {
@@ -37,7 +37,7 @@ input.local-field {
     sans-serif;
   letter-spacing: -0.32px;
   color: #f6f6f8;
-  caret-color: #c0f000;
+  caret-color: var(--highlight);
   -webkit-user-select: text;
   user-select: text;
   -webkit-appearance: none;
@@ -60,7 +60,7 @@ input.local-field::placeholder {
   white-space: nowrap !important;
 }
 .local-action[aria-pressed='true'] {
-  outline: 2px solid #c0f000;
+  outline: 2px solid var(--highlight);
 }
 .local-shortcut::after {
   position: absolute;
@@ -68,7 +68,7 @@ input.local-field::placeholder {
   inset: -10px;
 }
 .local-highlight {
-  outline: 2px solid #c0f000;
+  outline: 2px solid var(--highlight);
   outline-offset: 6px;
   border-radius: 6px;
 }
@@ -105,7 +105,7 @@ input.local-compose {
 }
 .local-comment strong {
   display: block;
-  color: #c9dc91;
+  color: var(--soft);
   font:
     600 14px/18px Inter,
     sans-serif;
@@ -136,7 +136,7 @@ button.local-send {
   font:
     600 15px/20px Inter,
     sans-serif;
-  color: #c0f000;
+  color: var(--highlight);
   width: 60px;
   z-index: 2;
 }
@@ -160,7 +160,7 @@ button.local-send {
   width: fit-content;
   max-width: 320px;
   margin: 8px 0 0 auto;
-  background: #364624;
+  background: var(--outgoing);
   padding: 15px 20px;
   color: #f6f6f8;
   font:
@@ -205,7 +205,7 @@ button.local-library {
   padding: 0;
   min-height: 44px;
   background: transparent;
-  color: #c9dc91;
+  color: var(--soft);
   font:
     600 14px/20px Inter,
     sans-serif;
@@ -226,7 +226,7 @@ textarea.local-area {
   transform: scale(0.9375);
   appearance: none;
   color: #f6f6f8;
-  caret-color: #c0f000;
+  caret-color: var(--highlight);
   background: transparent;
   font:
     400 16px/22.4px Inter,

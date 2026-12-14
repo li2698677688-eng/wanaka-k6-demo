@@ -247,6 +247,75 @@ export function present(f, num, vars) {
         if (n === dock) el.style.height = px(nh - trimB)
         continue
       }
+      // Keep primary actions above the dock when Safari's controls take up height.
+      const compact = Math.min(0, Math.max(-135, delta))
+      if ([2, 69].includes(num)) {
+        if (n.n === 'Cards') {
+          el.style.height = px(nh + compact)
+          for (const card of el.children) {
+            const cn = layers.get(card)
+            if (!cn) continue
+            const scaleY = (nh + compact) / nh
+            card.style.top = px(cn.b[1] * scaleY)
+            card.style.height = px(cn.b[3] * scaleY)
+          }
+        } else if (y > 500) el.style.top = px(y + compact)
+        plane.style.height = px(flowEnd + compact)
+        continue
+      }
+      if (num === 58) {
+        const hero = y === 171
+        const poster = y === 523
+        if (hero || poster) {
+          el.style.height = px(nh + compact / 2)
+          if (poster) el.style.top = px(y + compact / 2)
+          for (const child of el.children) {
+            const cn = layers.get(child)
+            if (cn) child.style.top = px(cn.b[1] + compact / 2)
+          }
+        } else if (y > 440) el.style.top = px(y + (y > 700 ? compact : compact / 2))
+        plane.style.height = px(flowEnd + compact)
+        continue
+      }
+      if ([6, 84].includes(num)) {
+        const saved = Math.max(-110, compact)
+        if (y >= 270) {
+          const dy = saved / 7
+          el.style.top = px(y + dy * (1 + (y - 270) / 85))
+          el.style.height = px(nh + dy)
+          for (const child of el.children) {
+            const cn = layers.get(child)
+            if (cn) child.style.top = px(cn.b[1] + dy * (cn.n === 'Divider' ? 1 : 0.5))
+          }
+        } else if (y > 210) el.style.top = px(y + saved / 10)
+        plane.style.height = px(flowEnd + saved)
+        continue
+      }
+      if ([27, 31, 59].includes(num)) {
+        const create = num === 59
+        const shift = Math.max(create ? -70 : -92, compact * (create ? 0.55 : 1))
+        if (n.n.startsWith('My Space /')) {
+          el.style.height = px(nh + shift)
+          for (const child of el.children) {
+            const cn = layers.get(child)
+            if (!cn) continue
+            if (cn.n.startsWith('Art / cat')) {
+              child.style.transformOrigin = 'bottom center'
+              child.style.scale = 1 + shift / nh
+            }
+            if (cn.b[3] !== 110) child.style.top = px(cn.b[1] + shift)
+          }
+        } else if (y > 300) {
+          if (create) {
+            const dy = compact * 0.118
+            el.style.top = px(y + shift + dy * ((y - 373) / 99))
+            el.style.height = px(nh + dy * 0.8)
+            if (el.firstElementChild) el.firstElementChild.style.top = px(10 + dy * 0.4)
+          } else el.style.top = px(y + shift)
+        }
+        plane.style.height = px(flowEnd + shift + (create ? compact * 0.448 : 0))
+        continue
+      }
       if (num === 127) {
         const fit = Math.min(1, Math.max(0.64, (maxY - 298) / 443))
         const bottom = Math.max(141 + 443 * fit + 115, 798 + delta)
@@ -327,7 +396,8 @@ export function present(f, num, vars) {
         for (const child of el.children) {
           const cn = layers.get(child)
           if (!cn) continue
-          if (cn.b[3] === nh) child.style.height = px(nh + change)
+          if (cn.n === 'Drag to look') child.style.height = px(cn.b[3] + change)
+          else if (cn.b[3] === nh) child.style.height = px(nh + change)
           else if (cn.b[1] > nh * 0.55) child.style.top = px(cn.b[1] + change)
         }
         plane.style.height = px(flowEnd + change)
